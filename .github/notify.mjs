@@ -3,7 +3,7 @@
 // Needs the secret FCM_SA (service account JSON). Logs counts only, never names, texts or tokens.
 import crypto from "node:crypto";
 const sa=JSON.parse(process.env.FCM_SA||"{}");
-if(!sa.client_email||!sa.private_key||!sa.project_id){console.log("FCM_SA secret missing");process.exit(1)}
+if(!sa.client_email||!sa.private_key||!sa.project_id){console.log("FCM_SA secret not set yet");process.exit(0)}
 const P=sa.project_id,DB=`https://firestore.googleapis.com/v1/projects/${P}/databases/(default)/documents`,now=Date.now(),STALE=6*3600e3;
 const b64u=b=>Buffer.from(b).toString("base64url");
 async function token(){const iat=Math.floor(now/1000),h=b64u(JSON.stringify({alg:"RS256",typ:"JWT"})),c=b64u(JSON.stringify({iss:sa.client_email,scope:"https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase.messaging",aud:"https://oauth2.googleapis.com/token",iat,exp:iat+3600}));
